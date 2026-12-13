@@ -1,0 +1,1069 @@
+/* Akquise web UI in the owner's house style: font, colours and shapes of his website, never
+   his logo or company name.
+   Calm tool look: white surfaces and grey tiles, fine lines, flat (no gradients, glow, blur or
+   shadows). One leading colour, petrol: filled for the main action, petrol-text for links,
+   chosen things and the focus ring. Status colours keep their meaning from
+   skills/uebersicht/vorlage.html: red for overdue and errors, orange for due today.
+   Type sizes: 13px small, 15px body, 17px headings, 22px title (text fields 16px).
+   Spacing steps: 4, 8, 12, 16, 24. One left edge: 24px from the window or column.
+   Font: Geist, Copyright 2026 The Geist Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt). */
+
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/geist-400.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/geist-600.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/geist-700.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+  /* Neutrals */
+  --ink: #1d1d1f;
+  --muted: #6a6a6f; /* 5.4:1 on white, 4.8:1 on --tile */
+  --line: #e5e5ea; /* fine lines on white, decoration only */
+  --line-strong: #d2d2d7; /* fine lines on --tile */
+  --tile: #f1f1f3; /* grey surfaces */
+  --edge: #86868b; /* edge of buttons and text fields: 3.6:1 on white, 3.2:1 on --tile */
+  /* The one leading colour */
+  --petrol: #007e91; /* only as a fill, with white text (4.8:1) */
+  --petrol-text: #00626f; /* petrol as text, frame of a chosen thing, focus ring (7.1:1) */
+  /* Status colours: meaning as in the vorlage */
+  --red: #c0392b;
+  --red-bg: #fdecea;
+  --orange: #b9770e; /* frame of "due today" */
+  --orange-text: #8a5700; /* "today" as text: #b9770e reads only 3.4:1 on its background */
+  --orange-bg: #fef5e7;
+  /* Shapes, decided once */
+  --radius-card: 14px; /* cards and panels: approval and question cards, Ja/Nein bar, error box */
+  --radius-box: 10px; /* text fields, choices, small boxes in a column or card */
+  --radius-pill: 999px; /* buttons and status names */
+  --font: "Geist", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, Consolas, "Courier New", monospace;
+  --measure: 39rem; /* longest line of running text in the run panel, about 75 characters */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: #fff; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+a { color: var(--petrol-text); text-underline-offset: 2px; }
+
+/* One sentence instead of the page: loading, no access, ended */
+.nur { max-width: 640px; margin: 0; padding: 24px; font-size: 17px; }
+
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- controls */
+button, input, select, textarea { font: inherit; color: inherit; }
+/* Buttons are pills like on the website; secondary ones stay neutral, so petrol keeps meaning
+   "main action", "chosen" or "focus" */
+button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+button:hover:not(:disabled) { border-color: var(--muted); background: var(--tile); }
+button:active:not(:disabled) { background: var(--line); }
+button.primaer { border-color: var(--petrol); background: var(--petrol); color: #fff; }
+button.primaer:hover:not(:disabled),
+button.primaer:active:not(:disabled) { border-color: var(--petrol-text); background: var(--petrol-text); }
+/* Quiet action: text in petrol, no frame */
+button.leise { border-color: transparent; background: transparent; color: var(--petrol-text); }
+button.leise:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.leise:active:not(:disabled) { background: var(--tile); }
+button:disabled { border-color: var(--line); background: var(--tile); color: var(--muted); cursor: not-allowed; }
+button.leise:disabled { border-color: transparent; background: transparent; }
+
+input[type="text"], select, textarea {
+  min-height: 40px;
+  padding: 7px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-box);
+  background: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+}
+input[type="text"]:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--muted); }
+input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--petrol-text); }
+input[type="text"]:disabled, select:disabled, textarea:disabled {
+  border-color: var(--line);
+  background: var(--tile);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+/* Focus: a petrol ring with a small gap around what you click; a text field's own edge turns
+   petrol and 3px thick */
+:focus-visible { outline: 3px solid var(--petrol-text); outline-offset: 2px; }
+input[type="text"]:focus-visible, select:focus-visible, textarea:focus-visible { outline-width: 2px; outline-offset: 0; }
+
+/* ---------------------------------------------------------------- page frame */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* ---------------------------------------------------------------- views (KL-16)
+   ansicht-start: first start without profile, only the explanation; ansicht-profil: the
+   profile run over the whole width; ansicht-normal: overview left, run right. */
+#app.ansicht-start .module,
+#app.ansicht-start .google-hinweis,
+#app.ansicht-start .spalten { display: none; }
+
+/* ---------------------------------------------------------------- start screen */
+.startflaeche { flex: 1; min-height: 0; overflow-y: auto; padding: 40px 24px; }
+.start-inhalt { max-width: 1240px; margin: 0 auto; }
+.startflaeche .s { display: block; }
+.startflaeche h2 { font-size: 28px; line-height: 1.25; letter-spacing: -0.015em; }
+.start-einleitung { margin-top: 8px; font-size: 17px; color: var(--muted); }
+.start-ablauf {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.start-schritt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+/* Arrow between two steps, in the gap: a line (::before) and a chevron (::after), drawn
+   with borders so the page needs no image */
+.start-schritt + .start-schritt::before,
+.start-schritt + .start-schritt::after {
+  content: "";
+  position: absolute;
+  top: 97px;
+}
+.start-schritt + .start-schritt::before { left: -23px; width: 15px; height: 2px; border-radius: 1px; background: var(--edge); }
+.start-schritt + .start-schritt::after {
+  left: -15px;
+  width: 8px;
+  height: 8px;
+  margin-top: -3px;
+  border-top: 2px solid var(--edge);
+  border-right: 2px solid var(--edge);
+  transform: rotate(45deg);
+}
+/* "Selbst verschicken" is the user's own step, not a module */
+.start-schritt.eigener-schritt { border-style: dashed; border-color: var(--edge); background: var(--tile); }
+.start-schritt svg { display: block; width: 100%; max-width: 168px; height: auto; margin: 0 auto 16px; }
+.start-marke {
+  align-self: flex-start;
+  margin-bottom: 6px;
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.eigener-schritt .start-marke { background: #fff; color: var(--ink); }
+.start-schritt h3 { font-size: 17px; line-height: 1.3; }
+.start-schritt p { margin-top: 6px; font-size: 14px; }
+.start-dauer { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--muted); }
+.start-zusagen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 28px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.start-zusage { display: flex; gap: 12px; font-size: 14px; }
+.start-zusage svg { flex: none; width: 22px; height: 22px; margin-top: 1px; }
+.start-zusage b { display: block; font-weight: 600; }
+.start-zusage .s { color: var(--muted); }
+/* Quota note right before the start button: running the tool uses the user's own plan */
+.start-kontingent {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--orange);
+  border-radius: var(--radius-box);
+  background: var(--orange-bg);
+  font-size: 14px;
+}
+.start-kontingent h3 { font-size: 15px; line-height: 1.3; }
+.start-kontingent p { margin-top: 4px; }
+.start-kontingent .s { display: block; }
+.start-verbrauch { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin: 10px 0 0; }
+.start-verbrauch dt { font-weight: 600; }
+.start-verbrauch dd { margin: 0; }
+.start-messung { color: var(--orange-text); font-size: 13px; }
+.start-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.start-knoepfe button.gross { min-height: 52px; padding: 12px 28px; font-size: 17px; }
+.start-hinweis { font-size: 13px; color: var(--muted); }
+/* Columns follow the room the start screen really has (window minus an open handbook), not
+   the window: steps 5, then 3 + 2, 2 + 2 + 1, one below the other; arrows only in one row.
+   A step card needs about 170 px for its longest words. */
+.startflaeche { container-type: inline-size; }
+@container (max-width: 899px) {
+  .start-ablauf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .start-schritt + .start-schritt::before,
+  .start-schritt + .start-schritt::after { display: none; }
+}
+@container (max-width: 699px) {
+  .start-zusagen { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 539px) {
+  .start-ablauf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 379px) {
+  .start-ablauf { grid-template-columns: minmax(0, 1fr); }
+}
+/* ---------------------------------------------------------------- profile view
+   Claude left (heading, log, status), the user's answers right (finish card, open cards,
+   wait hint, answer bar). Elsewhere #antworten adds no box and the run panel stays as it was. */
+.teil-kopf { display: none; }
+.antworten { display: contents; }
+#app.ansicht-profil.ohne-profil .module,
+#app.ansicht-profil .uebersicht,
+#app.ansicht-profil .google-hinweis { display: none; }
+#app.ansicht-profil .spalten { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+#app.ansicht-profil .lauf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "kopf kopf" "claudekopf antworten" "verlauf antworten" "status antworten";
+}
+#app.ansicht-profil .lauf > .spalten-kopf { grid-area: kopf; }
+#app.ansicht-profil .claude-kopf { grid-area: claudekopf; }
+#app.ansicht-profil .verlauf { grid-area: verlauf; }
+#app.ansicht-profil .claude-status { grid-area: status; }
+#app.ansicht-profil .teil-kopf { display: block; padding: 14px 24px 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+#app.ansicht-profil .antworten {
+  grid-area: antworten;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 24px 24px;
+  border-left: 1px solid var(--line);
+  background: #fafafb;
+}
+#app.ansicht-profil .antworten-kopf { padding: 14px 0 0; }
+#app.ansicht-profil .offene-karten:empty { display: none; }
+#app.ansicht-profil .offene-karten .karte:first-child { margin-top: 0; }
+#app.ansicht-profil .antwort { padding: 0; border-top: 0; background: transparent; }
+#app.ansicht-profil .fragen-felder { max-height: none; }
+.profil-fertig { margin: 0; border-width: 2px; padding: 15px; }
+.warte-hinweis {
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+  text-align: center;
+}
+.warte-hinweis .s { display: block; }
+@media (max-width: 1023px) {
+  #app.ansicht-profil .lauf {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(120px, 40vh) auto minmax(0, 1fr);
+    grid-template-areas: "kopf" "claudekopf" "verlauf" "status" "antworten";
+  }
+  #app.ansicht-profil .antworten { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+@media (max-width: 759px) {
+  .startflaeche { padding: 24px 16px; }
+}
+
+.kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 24px 0;
+}
+.kopf-titel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; min-width: 0; }
+.kopf h1 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; }
+.kopf-profil { color: var(--muted); overflow-wrap: anywhere; }
+.kopf-knoepfe { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
+
+/* Tip bar (desktop shortcut): a quiet grey panel, the main action inside it in petrol */
+.tipp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 24px 0;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-card);
+  background: var(--tile);
+}
+.tipp .knoepfe { margin-top: 0; }
+.tipp-ergebnis { flex-basis: 100%; font-weight: 600; }
+.tipp-ergebnis.fehler { color: var(--red); }
+
+/* Module bar: the modules, then Kundenprofil with its contact a little apart */
+.module {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+/* Module buttons: name with its step number, below one short line what the module is for */
+.module .modul {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 16px 7px 12px;
+  border-radius: var(--radius-box);
+  text-align: left;
+}
+.modul-name { display: inline-flex; align-items: center; gap: 8px; }
+.modul-info { font-size: 13px; font-weight: 400; color: var(--muted); }
+.modul-nr {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tile);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.module .modul[aria-current="true"] {
+  border-color: var(--petrol-text);
+  box-shadow: inset 0 0 0 1px var(--petrol-text);
+  color: var(--petrol-text);
+}
+.module .modul[aria-current="true"] .modul-info { color: var(--petrol-text); }
+.modul-trenner { align-self: stretch; width: 1px; margin: 6px 4px; background: var(--line); }
+.kundenprofil { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kundenprofil .feld { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fuer { color: var(--muted); }
+#kontakt-id { width: 12em; }
+#kontakt-auswahl { max-width: 22em; }
+
+.google-hinweis { padding: 8px 24px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+/* In-page question (Ja/Nein): an open decision, so framed in petrol like the cards */
+.rueckfrage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--petrol);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.rueckfrage p { font-weight: 600; }
+.rueckfrage .knoepfe { margin-top: 0; }
+
+.meldung {
+  margin: 12px 24px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-box);
+  background: var(--red-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Two columns, overview 40 %, run panel 60 %, each scrolling on its own */
+.spalten {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.uebersicht, .lauf { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.uebersicht { border-right: 1px solid var(--line); }
+
+/* Column heads: same height on both sides, so the line below runs straight across */
+.spalten-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.spalten-kopf-text { min-width: 0; }
+.spalten-kopf h2 { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.spalten-status { min-height: 1.5em; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#abbrechen { flex: none; }
+
+@media (max-width: 1023px) {
+  .spalten { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  /* Capped so the run panel below keeps its room */
+  .uebersicht { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
+/* ---------------------------------------------------------------- live overview */
+.uebersicht-inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 24px;
+  scrollbar-gutter: stable;
+}
+.uebersicht-inhalt > :first-child { margin-top: 0; }
+.uebersicht-inhalt h3 { margin: 24px 0 8px; font-size: 17px; line-height: 1.3; }
+.leer { color: var(--muted); }
+.hinweis-zeile { margin-bottom: 8px; }
+.lesefehler {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-box);
+  background: var(--red-bg);
+  overflow-wrap: anywhere;
+}
+.keine-daten { margin-bottom: 4px; }
+
+/* Funnel: compact, two rows of five at 1280 px. Text in boxes, lists and tables starts 8px in.
+   Stages with contacts are grey tiles; empty stages stay white with a fine line. */
+.trichter { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+.stufe {
+  min-width: 0;
+  padding: 4px 3px 6px 7px;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-box);
+  background: var(--tile);
+}
+.stufe b { display: block; font-size: 17px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+/* Whole words only ("kontaktiert" is the longest status name): at worst it reaches into the
+   small right padding instead of breaking as "kontaktier-t" */
+.stufe span { display: block; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.stufe.null { border-color: var(--line); background: #fff; }
+.stufe.null b { color: var(--muted); }
+
+.todo { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.todo li {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-box);
+  overflow-wrap: anywhere;
+}
+.todo li.ueber { border-color: var(--red); background: var(--red-bg); }
+.todo li.heute { border-color: var(--orange); background: var(--orange-bg); }
+.todo .wann { font-weight: 600; font-variant-numeric: tabular-nums; }
+.todo li.ueber .wann { color: var(--red); }
+.todo li.heute .wann { color: var(--orange-text); }
+
+/* Tables: the overview and tables in Claude's text look the same */
+.kontakte-rahmen, .tabelle { overflow-x: auto; }
+/* Shown by the page only while the table is wider than its column */
+.tabelle-hinweis { margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.kontakte { width: 100%; border-collapse: collapse; }
+.kontakte th, .kontakte td,
+.claude-text th, .claude-text td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.kontakte th, .claude-text th { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.kontakte td { overflow-wrap: break-word; }
+.kontakte td.firma strong { display: block; }
+.kontakte .klein { display: block; font-size: 13px; color: var(--muted); }
+.kontakte .profil-link { display: inline-block; margin-top: 2px; font-size: 13px; }
+.kontakte td.faellig { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kontakte td.ueber { color: var(--red); font-weight: 600; }
+.kontakte td.heute { color: var(--orange-text); font-weight: 600; }
+/* The date under the next step: only where the Fällig column is hidden */
+.kontakte .faellig-zeile { display: none; font-variant-numeric: tabular-nums; }
+.kontakte .faellig-zeile.ueber { color: var(--red); font-weight: 600; }
+.kontakte .faellig-zeile.heute { color: var(--orange-text); font-weight: 600; }
+@media (max-width: 1100px) {
+  .kontakte th:nth-child(4), .kontakte td.faellig { display: none; }
+  .kontakte th, .kontakte td { padding-left: 6px; padding-right: 6px; }
+  .kontakte th { white-space: normal; }
+  .kontakte .faellig-zeile { display: block; margin-top: 2px; font-size: 13px; }
+}
+.status-name {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- run panel */
+/* Claude's status, pinned below the log (KL-16): like the Claude app and the terminal */
+.claude-status {
+  flex: none;
+  min-height: calc(1.5em + 20px);
+  padding: 10px 24px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  font-size: 14px;
+  color: var(--muted);
+}
+.claude-status.wartet { color: var(--petrol-text); font-weight: 600; }
+.claude-status.arbeitet { color: var(--ink); font-weight: 600; }
+.claude-status.arbeitet::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border: 2px solid var(--line);
+  border-top-color: var(--petrol);
+  border-radius: 50%;
+  animation: dreht 1s linear infinite;
+}
+@keyframes dreht { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .claude-status.arbeitet::before { animation: none; }
+  button { transition: none; }
+}
+
+.verbindung { padding: 8px 24px; font-size: 13px; border-bottom: 1px solid var(--orange); background: var(--orange-bg); }
+
+.verlauf {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+  overflow-wrap: anywhere;
+  scrollbar-gutter: stable;
+}
+/* Running text keeps a readable line length; cards, errors and the end line use the column */
+.verlauf > * { max-width: var(--measure); }
+.verlauf > .karte, .verlauf > .fehler-box, .verlauf > .ende { max-width: none; }
+
+/* Claude's text */
+.claude-text { margin: 16px 0; }
+.claude-text > :first-child { margin-top: 0; }
+.claude-text > :last-child { margin-bottom: 0; }
+.claude-text p { margin: 8px 0; }
+.claude-text h3 { margin: 24px 0 8px; font-size: 17px; line-height: 1.3; }
+.claude-text h4, .claude-text h5, .claude-text h6 { margin: 16px 0 4px; font-size: 15px; line-height: 1.4; }
+.claude-text ul, .claude-text ol { margin: 8px 0; padding-left: 24px; }
+.claude-text li + li { margin-top: 4px; }
+.claude-text blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--line-strong); color: var(--muted); }
+.claude-text hr { margin: 16px 0; border: 0; border-top: 1px solid var(--line); }
+.claude-text code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--tile);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.claude-text pre {
+  margin: 8px 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-box);
+  background: var(--tile);
+}
+/* Long lines wrap (a profile draft in a code block must not scroll sideways) */
+.claude-text pre code { padding: 0; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Whole words in table cells; a table too wide for the column scrolls sideways */
+.claude-text table { border-collapse: collapse; overflow-wrap: break-word; }
+.tabelle { margin: 8px 0; }
+
+/* Own messages: set apart by a quiet grey tile, not a chat bubble */
+.du {
+  width: fit-content;
+  min-width: 8em;
+  margin: 16px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-box);
+  background: var(--tile);
+}
+.du .wer { font-size: 13px; font-weight: 600; color: var(--muted); }
+.du .du-text { white-space: pre-wrap; }
+
+/* What Claude does: quiet, one line, details on click */
+.taetigkeiten { margin: 8px 0; font-size: 13px; color: var(--muted); }
+.taetigkeiten summary { width: fit-content; max-width: 100%; padding: 2px 0; cursor: pointer; }
+.taetigkeiten summary:hover { color: var(--ink); }
+.taetigkeiten .anzahl { font-weight: 600; }
+.taetigkeiten ul { margin: 4px 0 0; padding-left: 24px; }
+.taetigkeiten li + li { margin-top: 2px; }
+
+.werkzeug-fehler { margin: 8px 0; font-size: 13px; color: var(--red); white-space: pre-wrap; }
+/* The user's own "Ablehnen": quiet like the activity lines, not an error */
+.abgelehnt { margin: 8px 0; font-size: 13px; color: var(--muted); }
+.fehler-box {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-card);
+  background: var(--red-bg);
+  white-space: pre-wrap;
+}
+.ende { margin: 24px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+/* Freigabe and question cards: set apart by a petrol frame, never by glow or shadow */
+.karte {
+  display: flow-root;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--petrol);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.karte.entwurf { padding: 15px; border-width: 2px; }
+.karte.erledigt { padding: 16px; border: 1px solid var(--line); }
+/* What the card wants ("Freigabe" or "Frage"): a quiet grey tag at the right of the title,
+   not a coloured label above it */
+.karte-art {
+  float: right;
+  margin: 0 0 4px 12px;
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.karte-titel { margin: 0 0 8px; font-size: 17px; line-height: 1.3; }
+.karte .zeile { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.zeile-name { font-weight: 600; }
+/* Commands in a code font on grey */
+.karte.art-befehl .zeile,
+.karte.art-handyansicht .zeile {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-box);
+  background: var(--tile);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+/* A tool that may send or publish: framed like an error, above the details */
+.karte-warnung {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-box);
+  background: var(--red-bg);
+  font-weight: 600;
+}
+/* Mail draft: the text in a readable block that scrolls when it is long */
+.entwurf-text {
+  max-height: 16em;
+  margin-top: 12px;
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-box);
+  background: var(--tile);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.entwurf-hinweis { margin-top: 12px; font-weight: 600; }
+.knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+.karten-fehler { margin-top: 8px; color: var(--red); }
+.ergebnis { margin-top: 8px; font-weight: 600; }
+
+/* Questions: each option a clear choice (a box, not a pill: choices, not actions),
+   label bold, description below */
+.frage { min-width: 0; margin: 8px 0 0; padding: 0; border: 0; }
+.frage + .frage { margin-top: 16px; }
+.frage legend { padding: 0; font-weight: 600; }
+.frage-kopf { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.frage .hinweis { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.optionen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.optionen.mit-text { flex-direction: column; align-items: stretch; }
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 16px;
+  border-radius: var(--radius-box);
+  font-weight: 400;
+  text-align: left;
+}
+.option-label { font-weight: 600; }
+.option-text { font-size: 13px; color: var(--muted); }
+.option[aria-pressed="true"],
+.option[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--petrol-text); box-shadow: inset 0 0 0 1px var(--petrol-text); }
+.option[aria-pressed="true"] .option-label { color: var(--petrol-text); }
+.eigen-label { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.eigen { width: 100%; max-width: 28em; margin-top: 4px; }
+
+/* Answer bar, always at the bottom of the run panel */
+.antwort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 8px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.antwort-kopf { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.antwort-art { min-height: 0; margin-left: auto; padding: 0; font-size: 13px; }
+.antwort-kopf label { font-size: 13px; font-weight: 600; }
+.antwort-hinweis { font-size: 13px; color: var(--muted); }
+.antwort textarea { display: block; width: 100%; min-height: 44px; max-height: 40vh; resize: vertical; }
+#senden { min-height: 44px; }
+.antwort-fehler { grid-column: 1 / -1; margin-top: 4px; font-size: 13px; color: var(--red); white-space: pre-wrap; }
+
+/* ---------------------------------------------------------------- answer per question */
+.fragen-felder {
+  display: grid;
+  gap: 12px;
+  max-height: 45vh;
+  overflow-y: auto;
+  /* The scroll box clips on every side: 4px all round keep the 2px focus ring whole, the
+     negative margin keeps the fields in line with the heading above */
+  padding: 4px;
+  margin-left: -4px;
+}
+.fragen-zeile { display: grid; gap: 4px; min-width: 0; }
+.fragen-label { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.fragen-nr {
+  flex: none;
+  min-width: 26px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+.fragen-eingabe { width: 100%; min-height: 40px; resize: vertical; }
+
+/* ---------------------------------------------------------------- empty run panel */
+.lauf-leer { margin: 16px 0; }
+/* Claude Code is starting: text and a moving bar until Claude's first output */
+.anlauf { max-width: var(--measure); margin: 16px 0; }
+.anlauf-text { font-weight: 600; }
+.anlauf-balken { position: relative; height: 6px; margin-top: 10px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.anlauf-balken::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  border-radius: 3px;
+  background: var(--petrol);
+  animation: anlauf 1.4s ease-in-out infinite;
+}
+@keyframes anlauf { to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .anlauf-balken::before { left: 0; width: 100%; opacity: 0.4; animation: none; }
+}
+
+/* ---------------------------------------------------------------- profile in the overview */
+.profil-box {
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+.profil-box.leer-box { border-color: var(--petrol); }
+.uebersicht-inhalt .profil-box h3 { margin: 0 0 8px; }
+.profil-box .knoepfe { margin-top: 12px; }
+/* Once the profile exists: one line, label, firm, button */
+.profil-box.kompakt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 16px; }
+.profil-zeile { font-size: 13px; font-weight: 600; color: var(--muted); }
+.profil-firma { flex: 1 1 10em; min-width: 0; overflow-wrap: break-word; }
+
+/* Firm names in the overview open the history of the contact */
+button.firma-knopf {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+button.firma-knopf:hover:not(:disabled),
+button.firma-knopf:active:not(:disabled) { border: 0; background: none; color: var(--petrol-text); text-decoration-color: currentColor; }
+.kontakte td.firma button.firma-knopf { display: block; }
+
+/* History of one contact (Verlauf) */
+.kontakt-unterzeile { color: var(--muted); }
+.kontakt-block { max-width: 46rem; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kontakt-block h3 { margin-bottom: 6px; font-size: 17px; }
+.kontakt-faellig { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+.kontakt-faellig.ueber { color: var(--red); }
+.kontakt-faellig.heute { color: var(--orange-text); }
+.kontakt-daten { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.kontakt-daten dt { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.kontakt-daten dd { margin: 0; overflow-wrap: anywhere; }
+.kontakt-signale { margin: 4px 0 0; padding-left: 20px; }
+/* The history of one contact (ol.verlauf); the run panel #verlauf is a div with the same class. */
+ol.verlauf { margin: 4px 0 0; padding: 0; list-style: none; }
+ol.verlauf li { position: relative; margin-left: 6px; padding: 0 0 14px 20px; border-left: 2px solid var(--line); }
+ol.verlauf li:last-child { padding-bottom: 0; border-left-color: transparent; }
+ol.verlauf li::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--petrol);
+  border-radius: 50%;
+  background: #fff;
+}
+.verlauf-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.verlauf-kopf b { font-variant-numeric: tabular-nums; }
+ol.verlauf .von { font-size: 13px; color: var(--muted); }
+.verlauf-hinweis { max-width: var(--measure); margin-top: 14px; font-size: 13px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- panels (profile, Handbuch) */
+dialog.flaeche {
+  width: min(960px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink);
+}
+dialog.flaeche[open] { display: flex; flex-direction: column; }
+dialog.flaeche::backdrop { background: rgba(29, 29, 31, 0.4); }
+
+/* Handbuch: side panel on the right, the page shrinks next to it and stays usable */
+:root { --hb-breite: 440px; }
+dialog#handbuch {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 10;
+  width: var(--hb-breite);
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+body.hb-offen #app { padding-right: var(--hb-breite); }
+#handbuch-oeffnen[aria-expanded="true"] { border-color: var(--petrol-text); color: var(--petrol-text); }
+#handbuch .flaeche-kopf, #handbuch .hb-reiter { padding-left: 16px; padding-right: 16px; }
+#handbuch .flaeche-inhalt { padding: 12px 16px 24px; }
+/* Too narrow for both columns next to the panel: stack them, as on small screens */
+@media (max-width: 1279px) {
+  body.hb-offen .spalten { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  body.hb-offen .uebersicht { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+/* Phone-sized: the panel covers the page, closing it brings the page back */
+@media (max-width: 759px) {
+  :root { --hb-breite: 100vw; }
+  body.hb-offen #app { padding-right: 0; }
+}
+.flaeche-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.flaeche-kopf h2 { font-size: 22px; line-height: 1.3; }
+.flaeche-kopf .knoepfe { margin-top: 0; }
+.flaeche-art { font-size: 13px; font-weight: 600; color: var(--muted); }
+.flaeche-wartet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--petrol);
+  color: var(--petrol-text);
+  font-weight: 600;
+}
+.flaeche-wartet button { min-height: 32px; padding: 4px 0; }
+.flaeche-inhalt { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 24px; }
+.flaeche-satz { max-width: var(--measure); color: var(--muted); }
+.s { display: block; }
+.s + .s { margin-top: 0.3em; }
+.s:empty { display: none; }
+
+.profil-felder { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 16px 0 0; }
+.profil-felder dt { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.profil-felder dd { margin: 0; overflow-wrap: anywhere; }
+.profil-felder ul { margin: 0; padding-left: 18px; }
+.profil-abschnitt { max-width: 46rem; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.profil-abschnitt h3 { margin-bottom: 4px; font-size: 17px; }
+.profil-abschnitt p + p { margin-top: 4px; }
+.profil-abschnitt ul { margin: 0; padding-left: 20px; }
+.profil-abschnitt li + li { margin-top: 4px; }
+
+/* Handbuch: one part at a time on screen, all parts in print */
+.hb-reiter { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 8px 24px; border-bottom: 1px solid var(--line); }
+.hb-reiter button { min-height: 36px; padding: 6px 14px; border-color: transparent; }
+.hb-reiter button[aria-current="true"] {
+  border-color: var(--petrol-text);
+  box-shadow: inset 0 0 0 1px var(--petrol-text);
+  color: var(--petrol-text);
+}
+.hb-druckkopf { display: none; }
+.hb-teil:not(.aktiv) { display: none; }
+.hb-teil h3 { margin-bottom: 4px; font-size: 20px; line-height: 1.3; }
+.hb-intro { max-width: var(--measure); color: var(--muted); }
+.hb-karte {
+  max-width: 46rem;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+.hb-karte h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; line-height: 1.35; }
+.hb-karte.hinweis { border-color: var(--petrol); }
+.hb-karte.warnung { border-color: var(--red); background: var(--red-bg); }
+.hb-karte ul { margin: 6px 0 0; padding-left: 20px; }
+.hb-karte li + li { margin-top: 4px; }
+.hb-karte .knoepfe { margin-top: 12px; }
+.hb-karte.schritt { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
+.hb-karte .nr {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tile);
+  font-weight: 700;
+}
+.modul-karte dl { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 8px 16px; margin: 8px 0 0; }
+.modul-karte dt { font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.75; }
+.modul-karte dd { margin: 0; }
+.fluss { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 8px 0 0; padding: 0; list-style: none; }
+.fluss li {
+  position: relative;
+  padding: 8px 10px;
+  border: 1px solid var(--tile);
+  border-radius: var(--radius-box);
+  background: var(--tile);
+}
+.fluss li:not(:last-child)::after {
+  content: "\2194";
+  position: absolute;
+  top: 50%;
+  right: -20px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-weight: 700;
+}
+.fluss b { display: block; }
+.fluss span { display: block; font-size: 13px; color: var(--muted); }
+.hb-tabelle { width: 100%; margin-top: 6px; border-collapse: collapse; }
+.hb-tabelle th, .hb-tabelle td { padding: 6px 8px 6px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.hb-tabelle th { font-size: 13px; color: var(--muted); }
+.hb-tabelle td:first-child { white-space: nowrap; font-weight: 600; }
+/* On screen the Handbuch is a narrow side panel: one column; print keeps the wide layout */
+@media screen {
+  #handbuch .fluss { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #handbuch .fluss li:not(:last-child)::after { content: none; }
+  #handbuch .modul-karte dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #handbuch .modul-karte dd + dt { margin-top: 6px; }
+  #handbuch .hb-tabelle td:first-child { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Print: only the Handbuch (button "Drucken" in it), A4, no block split over a page break */
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  html, body { height: auto; }
+  body.drucke-handbuch #app,
+  body.drucke-handbuch #laedt,
+  body.drucke-handbuch #profil-flaeche { display: none !important; }
+  body.drucke-handbuch #handbuch {
+    display: block !important;
+    position: static;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+  }
+  body.drucke-handbuch .flaeche-kopf,
+  body.drucke-handbuch .hb-reiter,
+  body.drucke-handbuch .flaeche-wartet,
+  body.drucke-handbuch .nicht-drucken,
+  body.drucke-handbuch [data-verknuepfung-ergebnis] { display: none !important; }
+  body.drucke-handbuch .flaeche-inhalt { overflow: visible; padding: 0; }
+  body.drucke-handbuch .hb-druckkopf { display: block; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+  body.drucke-handbuch .hb-teil { display: block !important; }
+  body.drucke-handbuch .hb-teil ~ .hb-teil { break-before: page; }
+  body.drucke-handbuch .hb-karte,
+  body.drucke-handbuch .keep,
+  body.drucke-handbuch tr { break-inside: avoid; }
+  body.drucke-handbuch h3,
+  body.drucke-handbuch h4 { break-after: avoid; }
+  body.drucke-handbuch .hb-karte { max-width: none; margin-top: 8px; padding: 10px 12px; }
+  /* A4 is narrower than 760 px: keep the wide layout, a little smaller */
+  body.drucke-handbuch .hb-inhalt { font-size: 12.5px; line-height: 1.45; }
+  body.drucke-handbuch .hb-teil h3 { font-size: 18px; }
+  body.drucke-handbuch .hb-karte h4 { font-size: 14px; margin-bottom: 4px; }
+  body.drucke-handbuch .modul-karte dl { grid-template-columns: 9.5em minmax(0, 1fr); gap: 4px 12px; }
+  body.drucke-handbuch .modul-karte dt { font-size: 11.5px; line-height: 1.6; }
+  body.drucke-handbuch .modul-karte dd + dt { margin-top: 0; }
+  body.drucke-handbuch .fluss { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  body.drucke-handbuch .fluss li:not(:last-child)::after { content: "\2194"; }
+  body.drucke-handbuch .fluss span { font-size: 11.5px; }
+  body.drucke-handbuch .s + .s { margin-top: 0.15em; }
+  body.drucke-handbuch .hb-tabelle th,
+  body.drucke-handbuch .hb-tabelle td { padding: 3px 8px 3px 0; }
+}

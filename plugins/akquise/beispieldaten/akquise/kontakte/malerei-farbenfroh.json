@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "malerei-farbenfroh",
+  "firma": "Malerei Farbenfroh GmbH",
+  "branche": "Malerbetriebe",
+  "ort": "Duisburg",
+  "website": "https://www.malerei-farbenfroh.example",
+  "quelle": { "art": "websuche", "url": "https://www.malerei-farbenfroh.example/impressum", "datum": "2026-11-23" },
+  "ansprechpartner": { "name": "Tom Farbenfroh", "rolle": "Geschäftsführer" },
+  "kontakt": { "email": "info@malerei-farbenfroh.example", "telefon": "0203 000003", "email_quelle": "Impressum" },
+  "passung": {
+    "punkte": 9,
+    "begruendung": "8 Mitarbeitende, wächst, sucht Bürokraft, Anfragen nur per Telefon.",
+    "signale": ["Stellenanzeige Bürokraft seit Oktober", "kein Anfrageformular"]
+  },
+  "erstkontakt": { "weg": "email", "entwurf_id": "beispiel-entwurf-003", "betreff": "Angebote in zehn Minuten statt am Wochenende", "versendet_am": "2026-11-24" },
+  "einwilligung": { "liegt_vor": false, "notiz": "" },
+  "status": "interesse",
+  "naechster_schritt": { "was": "Termin vereinbaren, Rückruf erwünscht", "faellig": "2026-12-03" },
+  "kundenprofil": "profile/malerei-farbenfroh.html",
+  "verlauf": [
+    { "datum": "2026-11-23", "status": "neu", "von": "kunden-finden", "notiz": "angelegt" },
+    { "datum": "2026-11-23", "status": "entwurf", "von": "kunden-finden", "notiz": "Gmail-Entwurf angelegt" },
+    { "datum": "2026-11-24", "status": "kontaktiert", "von": "nachfassen", "notiz": "im Ordner Gesendet gefunden" },
+    { "datum": "2026-11-25", "status": "interesse", "von": "nachfassen", "notiz": "Antwort: gerne mehr erfahren, Rückruf erwünscht" },
+    { "datum": "2026-11-25", "status": "interesse", "von": "kundenprofil", "notiz": "Kundenprofil angelegt" }
+  ]
+}

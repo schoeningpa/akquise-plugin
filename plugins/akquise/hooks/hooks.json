@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__.*[Gg]mail.*__.*(send|reply|forward|trash|delete|spam|label_message|label_thread|update_message_labels|create_label|update_label|apply_sensitive|filter|vacation).*$",
+        "hooks": [
+          { "type": "command", "command": "exit 2" }
+        ]
+      },
+      {
+        "matcher": "^mcp__.*__(outlook_.*(send|forward|trash|delete|label|filter|rule).*|outlook_(create|update)_event|outlook_respond_to_event|outlook_set_.*|sharepoint_(delete|copy|create|move|rename|update|upload).*|teams_.*(send|reply|post|create|add|update|delete|remove|set_).*)$",
+        "hooks": [
+          { "type": "command", "command": "exit 2" }
+        ]
+      }
+    ]
+  }
+}

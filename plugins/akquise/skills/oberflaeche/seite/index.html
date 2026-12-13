@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Akquise</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/seite/seite.css">
+<script type="module" src="/seite/seite.js"></script>
+<noscript><style>#laedt { display: none; }</style></noscript>
+</head>
+<body>
+<noscript><p class="nur">Diese Seite braucht JavaScript. Bitte öffne sie in einem aktuellen Browser.</p></noscript>
+<p id="laedt" class="nur">Die Seite lädt … Wenn hier nichts passiert, starte die Akquise noch einmal: per Doppelklick auf die Verknüpfung auf deinem Desktop oder mit /akquise:oberflaeche in Claude Code.</p>
+<div id="app" hidden>
+  <header class="kopf">
+    <div class="kopf-titel">
+      <h1>Akquise</h1>
+      <p id="kopf-profil" class="kopf-profil"></p>
+    </div>
+    <div class="kopf-knoepfe">
+      <button type="button" id="handbuch-oeffnen" aria-expanded="false" aria-controls="handbuch">Handbuch</button>
+      <button type="button" id="beenden" title="Stoppt Claude und das Hilfsprogramm. Gespeichert ist schon alles.">Akquise schließen</button>
+    </div>
+  </header>
+
+  <div id="tipp" class="tipp" role="region" aria-labelledby="tipp-text" hidden>
+    <p id="tipp-text"><strong>Tipp:</strong> Leg die Akquise auf deinen Desktop. Dann startest du sie mit einem Doppelklick, ohne Claude Code.</p>
+    <div class="knoepfe">
+      <button type="button" class="primaer" data-aktion="verknuepfung">Auf den Desktop legen</button>
+      <button type="button" id="tipp-zu" class="leise">Nicht jetzt</button>
+    </div>
+    <p class="tipp-ergebnis" data-verknuepfung-ergebnis role="status" hidden></p>
+  </div>
+
+  <nav class="module" aria-label="Module">
+    <button type="button" class="modul" data-modul="stand"><span class="modul-name">Stand</span><span class="modul-info">Was ist jetzt zu tun?</span></button>
+    <span class="modul-trenner" aria-hidden="true"></span>
+    <button type="button" class="modul" data-modul="profil"><span class="modul-name"><span class="modul-nr">1</span>Profil</span><span class="modul-info">Dein Angebot, deine Wunschkunden</span></button>
+    <button type="button" class="modul" data-modul="kunden-finden"><span class="modul-name"><span class="modul-nr">2</span>Kunden finden</span><span class="modul-info">Firmen suchen, Entwürfe anlegen</span></button>
+    <button type="button" class="modul" data-modul="nachfassen"><span class="modul-name"><span class="modul-nr">3</span>Nachfassen</span><span class="modul-info">Wer hat geantwortet?</span></button>
+    <span class="kundenprofil">
+      <button type="button" class="modul" data-modul="kundenprofil"><span class="modul-name"><span class="modul-nr">4</span>Kundenprofil</span><span class="modul-info">Erstes Gespräch vorbereiten</span></button>
+      <span id="kontakt-auswahl-feld" class="feld" hidden>
+        <span class="fuer" aria-hidden="true">für</span>
+        <label for="kontakt-auswahl" class="unsichtbar">Kontakt für das Kundenprofil</label>
+        <select id="kontakt-auswahl"></select>
+      </span>
+      <span id="kontakt-id-feld" class="feld">
+        <label for="kontakt-id" class="fuer">für Kontakt-ID</label>
+        <input id="kontakt-id" type="text" autocomplete="off" spellcheck="false">
+      </span>
+    </span>
+  </nav>
+  <p id="google-hinweis" class="google-hinweis" hidden>Die Google-Prüfung läuft nur im Terminal mit claude --chrome. Hier prüft Claude nur die Website.</p>
+
+  <div id="rueckfrage" class="rueckfrage" role="group" aria-labelledby="rueckfrage-text" hidden>
+    <p id="rueckfrage-text"></p>
+    <div class="knoepfe">
+      <button type="button" id="rueckfrage-ja" class="primaer">Ja</button>
+      <button type="button" id="rueckfrage-nein">Nein</button>
+    </div>
+  </div>
+  <p id="meldung" class="meldung" role="alert" hidden></p>
+  <p id="verbindung" class="verbindung" hidden>Verbindung unterbrochen … Die Seite versucht es weiter.</p>
+
+  <!-- KL-16: first start (no profile yet): the whole page explains the app -->
+  <section id="startflaeche" class="startflaeche" aria-labelledby="start-titel" hidden>
+    <div class="start-inhalt">
+      <h2 id="start-titel">So akquirierst du mit Claude neue Kunden</h2>
+      <p class="start-einleitung"><span class="s">Claude recherchiert passende Firmen und schreibt Entwürfe.</span><span class="s">Du prüfst sie und verschickst sie selbst.</span></p>
+
+      <ol class="start-ablauf">
+        <li class="start-schritt">
+          <svg viewBox="0 0 160 110" fill="none" stroke="#00626f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="22" y="18" width="116" height="76" rx="10" fill="#f1f1f3" stroke="none"/>
+            <rect x="22" y="18" width="116" height="76" rx="10"/>
+            <circle cx="56" cy="48" r="11"/>
+            <path d="M38 80c3-11 10-16 18-16s15 5 18 16"/>
+            <path d="M86 42h36M86 56h28M86 70h32"/>
+          </svg>
+          <span class="start-marke">Modul 1</span>
+          <h3>Profil</h3>
+          <p><span class="s">Einmal am Anfang: dein Angebot und deine Wunschkunden.</span><span class="s">Vieles davon klickst du nur an.</span></p>
+          <span class="start-dauer">etwa 15 bis 40 Minuten</span>
+        </li>
+        <li class="start-schritt">
+          <svg viewBox="0 0 160 110" fill="none" stroke="#00626f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 96h132"/>
+            <rect x="22" y="52" width="30" height="44" rx="3"/>
+            <rect x="58" y="34" width="34" height="62" rx="3"/>
+            <path d="M30 64h14M30 76h14M66 46h18M66 58h18M66 70h18"/>
+            <circle cx="112" cy="46" r="22" fill="#fff"/>
+            <path d="M128 62l14 14" stroke-width="6"/>
+            <path d="M102 46l7 7 13-14"/>
+          </svg>
+          <span class="start-marke">Modul 2</span>
+          <h3>Kunden finden</h3>
+          <p><span class="s">Claude sucht Firmen in deiner Region, die zu dir passen.</span><span class="s">Für jede legt Claude einen Entwurf in dein Postfach.</span></p>
+          <span class="start-dauer">etwa 20 bis 30 Minuten, Claude arbeitet allein</span>
+        </li>
+        <li class="start-schritt eigener-schritt">
+          <svg viewBox="0 0 160 110" fill="none" stroke="#1d1d1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="24" y="34" width="92" height="60" rx="8" fill="#fff"/>
+            <path d="M26 38l44 32 44-32"/>
+            <path d="M112 26l26-14M138 12l-12 1M138 12l-3 11"/>
+            <path d="M100 82l8 8 16-18" stroke="#00626f" stroke-width="3"/>
+          </svg>
+          <span class="start-marke">Dein Schritt</span>
+          <h3>Selbst verschicken</h3>
+          <p><span class="s">Du liest jeden Entwurf in deinem Postfach.</span><span class="s">Was dir gefällt, verschickst du selbst.</span></p>
+          <span class="start-dauer">Claude verschickt nie etwas</span>
+        </li>
+        <li class="start-schritt">
+          <svg viewBox="0 0 160 110" fill="none" stroke="#00626f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M24 22h70a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H50l-14 12V66H24a10 10 0 0 1-10-10V32a10 10 0 0 1 10-10z"/>
+            <path d="M30 38h56M30 50h40"/>
+            <path d="M74 54h62a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-8v12l-14-12H74a10 10 0 0 1-10-10V64a10 10 0 0 1 10-10z" fill="#f1f1f3"/>
+            <path d="M92 74l8 8 16-16"/>
+          </svg>
+          <span class="start-marke">Modul 3</span>
+          <h3>Nachfassen</h3>
+          <p><span class="s">Claude sieht nach, wer geantwortet hat.</span><span class="s">Du erfährst, was als Nächstes zu tun ist.</span></p>
+          <span class="start-dauer">ein paar Tage nach dem Verschicken</span>
+        </li>
+        <li class="start-schritt">
+          <svg viewBox="0 0 160 110" fill="none" stroke="#00626f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="42" y="10" width="76" height="92" rx="8" fill="#f1f1f3" stroke="none"/>
+            <rect x="42" y="10" width="76" height="92" rx="8"/>
+            <path d="M54 26h42" stroke-width="4"/>
+            <path d="M54 46l5 5 9-10M76 46h30M54 66l5 5 9-10M76 66h26M54 86l5 5 9-10M76 86h22"/>
+          </svg>
+          <span class="start-marke">Modul 4</span>
+          <h3>Kundenprofil</h3>
+          <p><span class="s">Hat eine Firma Interesse, bereitet Claude dein erstes Gespräch vor.</span><span class="s">Mit allem, was über die Firma bekannt ist.</span></p>
+          <span class="start-dauer">vor dem ersten Gespräch</span>
+        </li>
+      </ol>
+
+      <div class="start-zusagen">
+        <div class="start-zusage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00626f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <p><b>Nichts geht ohne dich raus</b><span class="s">Claude legt nur Entwürfe an.</span><span class="s">Verschicken kannst nur du.</span></p>
+        </div>
+        <div class="start-zusage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00626f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6a2 2 0 0 1 2-2h5l2 3h5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg>
+          <p><b>Gespeichert wird automatisch</b><span class="s">Alles liegt im Ordner akquise/.</span><span class="s">Das Fenster kannst du jederzeit schließen.</span></p>
+        </div>
+        <div class="start-zusage">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00626f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <p><b>„Stand“ zeigt den nächsten Schritt</b><span class="s">Später siehst du dort jederzeit, was jetzt zu tun ist.</span></p>
+        </div>
+      </div>
+
+      <div id="kontingent-hinweis" class="start-kontingent">
+        <h3>Läuft über dein eigenes Claude-Abo</h3>
+        <p><span class="s">Claude arbeitet mit deinem Claude-Konto und verbraucht dessen Kontingent.</span><span class="s">Gemessen wird in Token, den Einheiten, in denen Claude Text liest und schreibt.</span></p>
+        <dl class="start-verbrauch">
+          <dt>Profil</dt><dd>etwa 1 Million Token</dd>
+          <dt>Kunden finden</dt><dd>etwa 14 Millionen Token pro Suche mit 5 Firmen</dd>
+        </dl>
+        <p class="start-messung"><span class="s">Grob gemessen in unseren Testläufen vom 10. bis 12.12.2026, je nach Websites und Anzahl der Firmen mehr oder weniger.</span><span class="s">Die Suche nach Kunden ist der größte Posten: Starte sie am besten, wenn du Claude gerade nicht für anderes brauchst.</span></p>
+      </div>
+
+      <div class="start-knoepfe">
+        <button type="button" class="primaer gross" data-start="profil">Profil erstellen</button>
+        <span class="start-hinweis">etwa 15 bis 40 Minuten, du kannst jederzeit unterbrechen</span>
+        <button type="button" class="leise" data-start="stand">Erst mit Beispieldaten ausprobieren</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="spalten">
+    <section class="uebersicht" aria-labelledby="uebersicht-titel">
+      <div class="spalten-kopf">
+        <div class="spalten-kopf-text">
+          <h2 id="uebersicht-titel">Übersicht</h2>
+          <p id="stand-zeile" class="spalten-status"></p>
+        </div>
+      </div>
+      <div id="uebersicht" class="uebersicht-inhalt">
+        <p class="leer">Übersicht wird geladen …</p>
+      </div>
+    </section>
+
+    <section class="lauf" aria-labelledby="lauf-titel">
+      <div class="spalten-kopf">
+        <div class="spalten-kopf-text">
+          <h2 id="lauf-titel">Noch kein Lauf</h2>
+        </div>
+        <button type="button" id="abbrechen" hidden>Abbrechen</button>
+      </div>
+      <p class="claude-kopf teil-kopf" aria-hidden="true">Claude</p>
+      <div id="verlauf" class="verlauf" role="log">
+        <div class="lauf-leer">
+          <button type="button" data-handbuch="schnellstart">Handbuch öffnen</button>
+        </div>
+      </div>
+      <p id="claude-status" class="claude-status" aria-live="polite"></p>
+      <!-- KL-16: in the profile view this is the right column; elsewhere only the answer bar shows -->
+      <div id="antworten" class="antworten">
+        <p class="antworten-kopf teil-kopf" aria-hidden="true">Deine Antworten</p>
+        <section id="profil-fertig" class="karte profil-fertig" aria-labelledby="profil-fertig-titel" hidden>
+          <h3 id="profil-fertig-titel" class="karte-titel">Dein Profil ist gespeichert</h3>
+          <p class="zeile">Als Nächstes findet Claude passende Firmen für dich.</p>
+          <div class="knoepfe">
+            <button type="button" id="weiter-uebersicht" class="primaer">Weiter zur Übersicht</button>
+          </div>
+        </section>
+        <div id="offene-karten" class="offene-karten"></div>
+        <p id="warte-hinweis" class="warte-hinweis" hidden><span class="s">Claude arbeitet an deiner Antwort.</span><span class="s">Hier erscheinen gleich die nächsten Fragen.</span></p>
+      <div class="antwort">
+        <div class="antwort-kopf">
+          <label id="antwort-label" for="antwort-text">Deine Antwort</label>
+          <span id="antwort-hinweis" class="antwort-hinweis"></span>
+          <button type="button" id="antwort-art" class="leise antwort-art" hidden></button>
+        </div>
+        <div id="fragen-felder" class="fragen-felder" role="group" aria-labelledby="antwort-label" hidden></div>
+        <textarea id="antwort-text" rows="2" aria-describedby="antwort-hinweis" disabled></textarea>
+        <button type="button" id="senden" class="primaer" disabled>Senden</button>
+        <p id="antwort-fehler" class="antwort-fehler" role="alert" hidden></p>
+      </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="profil-flaeche" class="flaeche" aria-labelledby="profil-titel">
+  <div class="flaeche-kopf">
+    <div>
+      <p class="flaeche-art">Modul 1</p>
+      <h2 id="profil-titel">Dein Profil</h2>
+    </div>
+    <div class="knoepfe">
+      <button type="button" class="primaer" data-start="profil">Profil ändern</button>
+      <button type="button" data-schliessen>Schließen</button>
+    </div>
+  </div>
+  <p class="flaeche-wartet" hidden><span>Claude wartet im Arbeitsbereich auf dich.</span> <button type="button" class="leise" data-schliessen>Zum Arbeitsbereich</button></p>
+  <div class="flaeche-inhalt">
+    <p class="flaeche-satz"><span class="s">Alle Module lesen dieses Profil.</span> <span class="s">Ändern geht mit „Profil ändern“: Sag Claude dann einfach, was anders sein soll, zum Beispiel „Region auf 50 km“.</span></p>
+    <div id="profil-inhalt"></div>
+  </div>
+</dialog>
+
+<dialog id="kontakt-flaeche" class="flaeche" aria-labelledby="kontakt-titel">
+  <div class="flaeche-kopf">
+    <div>
+      <p class="flaeche-art">Verlauf</p>
+      <h2 id="kontakt-titel">Kontakt</h2>
+    </div>
+    <div class="knoepfe">
+      <button type="button" data-schliessen>Schließen</button>
+    </div>
+  </div>
+  <p class="flaeche-wartet" hidden><span>Claude wartet im Arbeitsbereich auf dich.</span> <button type="button" class="leise" data-schliessen>Zum Arbeitsbereich</button></p>
+  <div class="flaeche-inhalt">
+    <div id="kontakt-inhalt"></div>
+  </div>
+</dialog>
+
+<dialog id="handbuch" class="flaeche hb" aria-labelledby="hb-titel">
+  <div class="flaeche-kopf">
+    <div>
+      <p class="flaeche-art">Hilfe</p>
+      <h2 id="hb-titel">Handbuch</h2>
+    </div>
+    <div class="knoepfe">
+      <button type="button" id="hb-drucken">Drucken</button>
+      <button type="button" data-schliessen>Schließen</button>
+    </div>
+  </div>
+  <nav class="hb-reiter" aria-label="Teile des Handbuchs">
+    <button type="button" data-teil="schnellstart">Schnellstart</button>
+    <button type="button" data-teil="module">Die Module</button>
+    <button type="button" data-teil="freigaben">Karten und Antworten</button>
+    <button type="button" data-teil="hintergrund">So funktioniert es</button>
+    <button type="button" data-teil="recht">Daten und Recht</button>
+    <button type="button" data-teil="hilfe">Wenn es hakt</button>
+  </nav>
+  <div class="flaeche-inhalt hb-inhalt">
+    <p class="hb-druckkopf">Akquise-Plugin: Handbuch zur Oberfläche</p>
+
+    <section class="hb-teil" data-teil="schnellstart" aria-labelledby="hb-schnellstart">
+      <div class="keep">
+        <h3 id="hb-schnellstart">Schnellstart</h3>
+        <p class="hb-intro"><span class="s">Die Akquise hilft dir, neue Kunden zu finden.</span> <span class="s">Claude recherchiert und schreibt Entwürfe.</span> <span class="s">Du prüfst und verschickst selbst.</span></p>
+        <div class="hb-karte schritt">
+          <p class="nr">1</p>
+          <div>
+            <h4>Profil anlegen</h4>
+            <p><span class="s">Beim ersten Start der Knopf „Profil erstellen“, später „1 Profil“, einmal am Anfang, etwa 15 bis 40 Minuten, je nachdem, wie ausführlich du antwortest.</span> <span class="s">Links siehst du, was Claude schreibt, rechts stehen deine Antworten.</span> <span class="s">Claude fragt in vier Blöcken nach deinem Angebot, deinen Wunschkunden, deiner Region und wie du Kontakt aufnehmen willst.</span> <span class="s">Jede Frage hat ein eigenes Antwortfeld.</span> <span class="s">Lässt du ein Feld leer, übernimmt Claude seinen Vorschlag.</span> <span class="s">Ist das Profil gespeichert, bringt dich „Weiter zur Übersicht“ zu allen Modulen.</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="hb-karte schritt">
+        <p class="nr">2</p>
+        <div>
+          <h4>Kunden finden</h4>
+          <p><span class="s">Knopf „2 Kunden finden“.</span> <span class="s">Beim ersten Mal stimmt Claude mit dir das Anschreiben ab.</span> <span class="s">Danach sucht Claude passende Firmen in deiner Region und zeigt sie dir mit Punkten und Quellen.</span> <span class="s">Du wählst aus, für welche Firmen Claude einen Entwurf anlegt.</span> <span class="s">Die Suche dauert etwa 20 bis 30 Minuten.</span></p>
+        </div>
+      </div>
+      <div class="hb-karte schritt">
+        <p class="nr">3</p>
+        <div>
+          <h4>Entwürfe prüfen und selbst verschicken</h4>
+          <p><span class="s">Die Entwürfe liegen in deinem Postfach (Gmail oder Outlook) unter „Entwürfe“.</span> <span class="s">Lies jeden Entwurf, ändere, was nicht passt, und verschick ihn selbst.</span> <span class="s">Den Betreff bitte nicht ändern: Daran erkennt Claude später den Versand.</span></p>
+        </div>
+      </div>
+      <div class="hb-karte schritt">
+        <p class="nr">4</p>
+        <div>
+          <h4>Nachfassen</h4>
+          <p><span class="s">Knopf „3 Nachfassen“, ein paar Tage nach dem Versand und immer, wenn eine Antwort kommt.</span> <span class="s">Claude sieht im Postfach nach, was verschickt wurde und wer geantwortet hat.</span> <span class="s">Auf eine Antwort legt Claude einen Antwortentwurf an.</span></p>
+        </div>
+      </div>
+      <div class="hb-karte schritt">
+        <p class="nr">5</p>
+        <div>
+          <h4>Kundenprofil</h4>
+          <p><span class="s">Hat eine Firma Interesse: Wähl sie oben neben „4 Kundenprofil“ aus und klick auf den Knopf.</span> <span class="s">Claude recherchiert die Firma und baut eine Seite für dein erstes Gespräch.</span> <span class="s">Du öffnest sie in der Übersicht mit „Kundenprofil öffnen“.</span></p>
+        </div>
+      </div>
+      <div class="hb-karte">
+        <h4>Was war mit einer Firma?</h4>
+        <p><span class="s">Klick in der Übersicht auf den Namen der Firma.</span> <span class="s">Du siehst den nächsten Schritt, Telefon und Ansprechpartner, wann du sie angeschrieben hast, was sie geantwortet hat und alles, was seitdem passiert ist.</span> <span class="s">Anrufe und Termine kommen dazu, sobald du sie Claude sagst.</span></p>
+      </div>
+      <div class="hb-karte hinweis">
+        <h4>Jederzeit: Stand</h4>
+        <p><span class="s">Der Knopf „Stand“ zeigt dir, was gerade zu tun ist, und empfiehlt genau einen nächsten Schritt.</span> <span class="s">Dort sagst du Claude auch, wenn ein Termin steht oder ein Auftrag kommt.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Was du brauchst</h4>
+        <ul>
+          <li>Claude Code, einmal installiert und mit deinem Claude-Abo angemeldet.</li>
+          <li>Das Akquise-Plugin in Claude Code.</li>
+          <li>Node.js: ein kostenloses Programm, das diese Seite auf deinem Rechner startet (nodejs.org, LTS-Version).</li>
+          <li>Für Entwürfe im Postfach: Gmail oder Microsoft 365 (Outlook), verbunden auf claude.ai unter Einstellungen, Connectors. Ohne Postfach bekommst du die Texte als Datei.</li>
+        </ul>
+      </div>
+      <div class="hb-karte" id="hb-verknuepfung">
+        <h4>Ohne Claude Code starten</h4>
+        <p><span class="s">Mit einer Verknüpfung auf dem Desktop startest du die Akquise per Doppelklick.</span> <span class="s">Claude Code musst du dafür nicht öffnen: Die Seite startet Claude selbst im Hintergrund, sobald du ein Modul anklickst.</span> <span class="s" data-ordner-satz></span></p>
+        <div class="knoepfe nicht-drucken">
+          <button type="button" data-aktion="verknuepfung">Auf den Desktop legen</button>
+        </div>
+        <p class="tipp-ergebnis" data-verknuepfung-ergebnis role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="hb-teil" data-teil="module" aria-labelledby="hb-module">
+      <div class="keep">
+        <h3 id="hb-module">Die Module</h3>
+        <p class="hb-intro"><span class="s">Jeder Knopf oben startet ein Modul.</span> <span class="s">Ein Modul ist ein Arbeitsschritt mit eigener Anleitung für Claude.</span> <span class="s">Es läuft immer nur ein Modul zur Zeit.</span></p>
+        <div class="hb-karte modul-karte">
+          <h4>Stand</h4>
+          <dl>
+            <dt>Wofür</dt><dd>Überblick und nächster Schritt.</dd>
+            <dt>Du</dt><dd><span class="s">Klickst „Stand“.</span> <span class="s">Hat sich etwas getan, sagst du es Claude, zum Beispiel „Termin mit Firma Muster am Dienstag“ oder „Muster hat den Auftrag erteilt“.</span></dd>
+            <dt>Claude im Hintergrund</dt><dd><span class="s">Liest deine Dateien im Ordner akquise/, zählt die Kontakte je Stufe und sucht, was fällig ist.</span> <span class="s">Den Status ändert Claude hier nur auf deinen Wunsch: Gespräch, gewonnen oder verloren.</span></dd>
+            <dt>Ergebnis</dt><dd>Eine kurze Übersicht und genau eine Empfehlung.</dd>
+            <dt>Achte auf</dt><dd>In einem leeren Ordner bietet Claude Beispieldaten zum Ausprobieren an.</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="hb-karte modul-karte">
+        <h4><span class="modul-nr">1</span>Profil</h4>
+        <dl>
+          <dt>Wofür</dt><dd><span class="s">Claude lernt dein Angebot und deine Wunschkunden kennen.</span> <span class="s">Alle anderen Module lesen nur dieses Profil.</span></dd>
+          <dt>Du</dt><dd><span class="s">Beantwortest vier Fragenblöcke: du und dein Angebot, dein Wunschkunde (Branchen, Region, Größe, wen nicht), Bedarfssignale und Ansprache (Nutzen, Tonfall, du oder Sie, Kontaktweg, Mengen).</span> <span class="s">Am Ende sagst du „speichern“.</span></dd>
+          <dt>Claude im Hintergrund</dt><dd><span class="s">Macht zu fast jeder Frage einen Vorschlag.</span> <span class="s">Nennst du deine Website, liest Claude sie und macht daraus Vorschläge, jeweils mit der Seite als Quelle.</span> <span class="s">Claude prüft, ob dein Postfach verbunden ist, liest dort aber keine Mails.</span> <span class="s">Gespeichert wird erst nach deinem Ja zum ganzen Entwurf.</span></dd>
+          <dt>Ergebnis</dt><dd><span class="s">Die Datei akquise/profil.md.</span> <span class="s">Du siehst sie oben in der Übersicht in der Zeile „Profil“.</span> <span class="s">„Ansehen und ändern“ zeigt sie ganz.</span></dd>
+          <dt>Achte auf</dt><dd><span class="s">Name, Firma und Mailadresse schlägt Claude nie vor, die kommen von dir.</span> <span class="s">Bedarfssignale sind Hinweise, die man von außen sieht, zum Beispiel eine Stellenanzeige für eine Bürokraft oder kein Kontaktformular.</span> <span class="s">Gefühle wie „hat zu wenig Zeit“ kann niemand prüfen.</span></dd>
+        </dl>
+      </div>
+      <div class="hb-karte modul-karte">
+        <h4><span class="modul-nr">2</span>Kunden finden</h4>
+        <dl>
+          <dt>Wofür</dt><dd>Passende Firmen finden und den ersten Kontakt vorbereiten.</dd>
+          <dt>Du</dt><dd><span class="s">Beim ersten Mal stimmst du das Anschreiben ab: Kontaktweg, Suchgebiet, Länge und Beispielmails.</span> <span class="s">Danach wählst du aus der Liste die Firmen aus: „alle“, Nummern oder „keine“.</span></dd>
+          <dt>Claude im Hintergrund</dt><dd><span class="s">Sucht im Netz nach Firmen deiner Branchen in deiner Region, öffnet ihre Website und liest das Impressum.</span> <span class="s">Prüft deine Bedarfssignale und vergibt Punkte.</span> <span class="s">Überspringt Firmen, die im Impressum Werbung widersprechen, und alle, die schon abgesagt haben.</span> <span class="s">Auf Wunsch macht Claude ein Bildschirmfoto der Website, wie sie auf dem Handy aussieht.</span></dd>
+          <dt>Ergebnis</dt><dd><span class="s">Je Firma eine Kontaktdatei in akquise/kontakte/.</span> <span class="s">Dazu ein Entwurf in deinem Postfach oder ein Text für Telefon, Brief oder Besuch.</span></dd>
+          <dt>Achte auf</dt><dd><span class="s">Claude verschickt nie etwas.</span> <span class="s">Jede Angabe zu einer Firma hat eine Quelle.</span> <span class="s">Pro Lauf kommen höchstens so viele Firmen dazu, wie im Profil steht (Standard 5).</span> <span class="s">Websuche, Webseiten und die eigenen Dateien in akquise/ laufen ohne Rückfrage, Entwürfe fragt Claude einzeln.</span></dd>
+        </dl>
+      </div>
+      <div class="hb-karte modul-karte">
+        <h4><span class="modul-nr">3</span>Nachfassen</h4>
+        <dl>
+          <dt>Wofür</dt><dd>Im Blick behalten, wer geantwortet hat und was zu tun ist.</dd>
+          <dt>Du</dt><dd><span class="s">Klickst „Nachfassen“ nach dem Versand und immer, wenn Antworten kommen.</span> <span class="s">Kam eine Antwort auf anderem Weg, zum Beispiel am Telefon, schreibst du es Claude ins Antwortfeld.</span></dd>
+          <dt>Claude im Hintergrund</dt><dd><span class="s">Sucht im Postfach die verschickten Mails und die Antworten zu deinen Kontakten.</span> <span class="s">Ordnet jede Antwort ein: Interesse, Frage oder Absage.</span> <span class="s">Bei Interesse oder einer Frage legt Claude einen Antwortentwurf im selben Mailverlauf an.</span> <span class="s">Kommt keine Antwort, erinnert Claude dich nach der Frist aus deinem Profil, zum Beispiel „anrufen?“, nie mit einer zweiten Werbe-Mail.</span></dd>
+          <dt>Ergebnis</dt><dd>Aktuelle Kontaktdateien und Antwortentwürfe in deinem Postfach.</dd>
+          <dt>Achte auf</dt><dd><span class="s">Claude sieht keine Mails im Spam- oder Junk-Ordner.</span> <span class="s">Liegt eine Antwort dort, verschieb sie in den Posteingang und klick noch einmal „Nachfassen“.</span> <span class="s">Mails, die zu keinem deiner Kontakte gehören, öffnet Claude nicht.</span></dd>
+        </dl>
+      </div>
+      <div class="hb-karte modul-karte">
+        <h4><span class="modul-nr">4</span>Kundenprofil</h4>
+        <dl>
+          <dt>Wofür</dt><dd>Das erste Gespräch mit einer interessierten Firma vorbereiten.</dd>
+          <dt>Du</dt><dd><span class="s">Wählst oben neben dem Knopf die Firma aus.</span> <span class="s">Firmen mit Interesse stehen zuerst.</span> <span class="s">Dann klickst du „Kundenprofil“.</span></dd>
+          <dt>Claude im Hintergrund</dt><dd><span class="s">Liest die Website der Firma, sucht Bewertungen, Presseberichte und die Social-Media-Seiten der Firma.</span> <span class="s">Gleicht alles mit deinem Angebot ab.</span> <span class="s">Jede Aussage auf der Seite bekommt eine Quelle.</span></dd>
+          <dt>Ergebnis</dt><dd><span class="s">Eine Seite in akquise/profile/.</span> <span class="s">In der Übersicht öffnest du sie mit „Kundenprofil öffnen“.</span></dd>
+          <dt>Achte auf</dt><dd><span class="s">Nur Firmendaten, keine privaten Angaben, kein LinkedIn und kein Xing.</span> <span class="s">Lies die Seite vor dem Gespräch und prüf die wichtigsten Quellen selbst.</span></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="hb-teil" data-teil="freigaben" aria-labelledby="hb-freigaben">
+      <div class="keep">
+        <h3 id="hb-freigaben">Karten und Antworten</h3>
+        <p class="hb-intro"><span class="s">Im Arbeitsbereich siehst du, was Claude schreibt und tut.</span> <span class="s">Ganz unten steht immer, ob Claude arbeitet oder auf dich wartet.</span> <span class="s">Braucht Claude etwas von dir, erscheint eine Karte oder das Antwortfeld wird frei.</span> <span class="s">Beim Profil stehen Karten und Antwortfelder rechts neben Claudes Text.</span></p>
+        <div class="hb-karte">
+          <h4>Freigabe-Karte</h4>
+          <p><span class="s">Was das Tool für seine Arbeit sowieso braucht, macht Claude ohne Karte: im Internet suchen, Webseiten lesen, seine Dateien in akquise/ schreiben und dein Postfach lesen.</span> <span class="s">Nur mit deinem Okay: einen Entwurf anlegen, ein Programm ausführen, eine Datei außerhalb von akquise/ schreiben oder Teams, SharePoint und Dateien mit Passwörtern lesen.</span> <span class="s">Die Karte erklärt in Klartext, was Claude vorhat.</span></p>
+          <ul>
+            <li><b>Erlauben:</b> Claude macht diesen einen Schritt.</li>
+            <li><b>Ablehnen:</b> Claude lässt ihn aus und macht ohne ihn weiter.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hb-karte">
+        <h4>Entwurfs-Karte</h4>
+        <p><span class="s">Zeigt Empfänger, Betreff und Text einer Mail.</span> <span class="s">Erlauben legt sie als Entwurf in deinem Postfach an, verschickt wird nichts.</span> <span class="s">Jeder Entwurf kommt einzeln.</span></p>
+      </div>
+      <div class="hb-karte warnung">
+        <h4>Rote Warnung</h4>
+        <p><span class="s">Steht auf einer Karte eine rote Warnung, könnte der Schritt etwas verschicken oder veröffentlichen.</span> <span class="s">Im Zweifel ablehnen.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Fragen mit Auswahl</h4>
+        <p><span class="s">Fragt Claude mit festen Antworten, klickst du eine an.</span> <span class="s">Passt keine, schreib unter „Eigene Antwort“ deine eigene.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Mehrere Fragen auf einmal</h4>
+        <p><span class="s">Stellt Claude nummerierte Fragen, bekommt jede Frage ein eigenes Antwortfeld.</span> <span class="s">Ein leeres Feld heißt: Vorschlag übernehmen.</span> <span class="s">Hat eine Frage keinen Vorschlag (zum Beispiel dein Name), füll das Feld aus.</span> <span class="s">Mit „Lieber frei antworten“ schreibst du alles in ein Feld.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Abbrechen und Lauf beenden</h4>
+        <p><span class="s">„Abbrechen“ stoppt Claude sofort.</span> <span class="s">Was schon gespeichert ist, bleibt.</span> <span class="s">Klickst du während eines Laufs ein anderes Modul an, fragt die Seite vorher nach.</span> <span class="s">Gibst du 30 Minuten nichts ein, endet ein Lauf von selbst.</span></p>
+      </div>
+    </section>
+
+    <section class="hb-teil" data-teil="hintergrund" aria-labelledby="hb-hintergrund">
+      <div class="keep">
+        <h3 id="hb-hintergrund">So funktioniert es</h3>
+        <p class="hb-intro"><span class="s">Alles läuft auf deinem Rechner.</span> <span class="s">Nur Claude selbst arbeitet über dein Claude-Konto.</span></p>
+        <div class="hb-karte">
+          <h4>Der Weg eines Klicks</h4>
+          <ol class="fluss">
+            <li><b>Diese Seite</b><span>im Browser, Adresse beginnt mit http://127.0.0.1</span></li>
+            <li><b>Hilfsprogramm</b><span>auf deinem Rechner, gestartet mit Node.js</span></li>
+            <li><b>Claude Code</b><span>unsichtbar im Hintergrund, mit deinem Abo</span></li>
+            <li><b>Werkzeuge</b><span>Websuche und Webseiten, dein Postfach, Dateien in akquise/</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="hb-karte">
+        <h4>Was dabei passiert</h4>
+        <ul>
+          <li>Die Seite ist nur auf deinem Rechner erreichbar, nicht aus dem Internet. Ein Schlüssel in der Adresse sorgt dafür, dass nur dein Browserfenster Befehle geben kann.</li>
+          <li>Klickst du ein Modul an, startet das Hilfsprogramm Claude Code im Hintergrund und gibt ihm den Befehl des Moduls, zum Beispiel /akquise:profil. Die Anleitung für jedes Modul steht im Plugin.</li>
+          <li>Was Claude schreibt, erscheint im Arbeitsbereich. Will Claude etwas tun, das ein Okay braucht, kommt die Frage als Karte zu dir. Deine Antwort geht denselben Weg zurück.</li>
+          <li>Die Übersicht links liest das Hilfsprogramm alle paar Sekunden direkt aus dem Ordner akquise/. Claude braucht es dafür nicht.</li>
+        </ul>
+      </div>
+      <div class="hb-karte">
+        <h4>Deine Dateien im Ordner akquise/</h4>
+        <table class="hb-tabelle">
+          <thead><tr><th>Datei</th><th>Von</th><th>Inhalt</th></tr></thead>
+          <tbody>
+            <tr><td>profil.md</td><td>Modul 1</td><td>Dein Profil</td></tr>
+            <tr><td>anschreiben.md</td><td>Modul 2</td><td>Das abgestimmte Anschreiben</td></tr>
+            <tr><td>kontakte/&lt;firma&gt;.json</td><td>Modul 2 bis 4</td><td>Eine Datei je Firma: Status, Quellen, nächster Schritt, Verlauf</td></tr>
+            <tr><td>profile/&lt;firma&gt;.html</td><td>Modul 4</td><td>Kundenprofil fürs erste Gespräch</td></tr>
+            <tr><td>ansichten/</td><td>Modul 2</td><td>Bildschirmfotos der Handyansicht</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hb-karte">
+        <h4>Die Stufen eines Kontakts</h4>
+        <table class="hb-tabelle">
+          <tbody>
+            <tr><td>neu</td><td>Gefunden, noch kein Text</td></tr>
+            <tr><td>Entwurf</td><td>Entwurf liegt bereit, noch nicht verschickt</td></tr>
+            <tr><td>kontaktiert</td><td>Du hast verschickt, angerufen oder den Brief geschickt</td></tr>
+            <tr><td>Interesse</td><td>Die Firma will mehr wissen</td></tr>
+            <tr><td>Frage</td><td>Die Firma hat eine Frage gestellt</td></tr>
+            <tr><td>keine Antwort</td><td>Die Frist ist um, Claude erinnert dich</td></tr>
+            <tr><td>Gespräch</td><td>Ein Termin steht</td></tr>
+            <tr><td>gewonnen</td><td>Auftrag</td></tr>
+            <tr><td>Absage</td><td>Die Firma will nicht, sie wird nie wieder vorgeschlagen</td></tr>
+            <tr><td>verloren</td><td>Kein Auftrag nach dem Gespräch</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="hb-teil" data-teil="recht" aria-labelledby="hb-recht">
+      <div class="keep">
+        <h3 id="hb-recht">Daten und Recht</h3>
+        <div class="hb-karte">
+          <h4>Deine Daten</h4>
+          <ul>
+            <li>Alles liegt auf deinem Rechner im Ordner akquise/. Die Seite lädt nichts aus dem Internet: keine Schriften, keine Statistik.</li>
+            <li>Claude verarbeitet die Inhalte über dein Claude-Konto, wie in jeder Claude-Sitzung.</li>
+            <li>Claude fragt nie nach Passwörtern oder Zugangsdaten.</li>
+            <li>Gespeichert werden nur Firmendaten aus dem Impressum und von der Website der Firma, keine privaten Angaben.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="hb-karte">
+        <h4>Nichts wird verschickt</h4>
+        <p><span class="s">Claude legt nur Entwürfe an.</span> <span class="s">Eine Sperre im Plugin blockiert Senden, Antworten, Weiterleiten und Löschen im Postfach, bei Gmail und bei Outlook.</span> <span class="s">Verschicken tust du selbst.</span></p>
+      </div>
+      <div class="hb-karte warnung">
+        <h4>Rechtshinweis zum ersten Kontakt</h4>
+        <p><span class="s">Werbe-E-Mails brauchen in Deutschland vorher eine ausdrückliche Einwilligung, auch zwischen Firmen (§ 7 UWG), sonst drohen Abmahnungen.</span> <span class="s">Ein Anruf bei einer Firma ist erlaubt, wenn ihr Interesse anzunehmen ist.</span> <span class="s">Brief und Besuch sind in der Regel unkritisch.</span> <span class="s">Für Firmen in anderen Ländern gelten eigene Regeln.</span> <span class="s">Das ist keine Rechtsberatung, du entscheidest.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Anrede mit Namen</h4>
+        <p><span class="s">Anschreiben mit Namen („Guten Tag Herr Muster“) gibt es nur, wenn dein Profil einen Link zu deiner eigenen Datenschutzerklärung hat.</span> <span class="s">Ohne Link bleibt die Anrede „Guten Tag,“ und es werden keine Namen von Ansprechpartnern gespeichert.</span> <span class="s">Jeder erste Kontakt nennt die Quelle der Kontaktdaten und bietet an, keine weiteren Nachrichten zu schicken.</span></p>
+      </div>
+    </section>
+
+    <section class="hb-teil" data-teil="hilfe" aria-labelledby="hb-hilfe">
+      <div class="keep">
+        <h3 id="hb-hilfe">Wenn es hakt</h3>
+        <div class="hb-karte">
+          <h4>Die Seite reagiert nicht oder zeigt „Verbindung unterbrochen“</h4>
+          <p><span class="s">Starte die Akquise noch einmal: per Doppelklick auf die Verknüpfung oder mit /akquise:oberflaeche in Claude Code.</span> <span class="s">Deine Daten gehen dabei nicht verloren, sie liegen im Ordner akquise/.</span></p>
+        </div>
+      </div>
+      <div class="hb-karte">
+        <h4>„Claude wurde nicht gefunden“ oder „nicht angemeldet“</h4>
+        <p><span class="s">Öffne einmal das Terminal, starte dort claude und prüf mit /login, ob du angemeldet bist.</span> <span class="s">Danach den Knopf noch einmal drücken.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Die Antwort eines Kunden fehlt</h4>
+        <p><span class="s">Sieh im Spam- oder Junk-Ordner nach.</span> <span class="s">Verschieb die Mail in den Posteingang und klick dann „Nachfassen“.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Der Entwurf ist nicht in meinem Postfach</h4>
+        <p><span class="s">Prüf auf claude.ai unter Einstellungen, Connectors, welches Konto verbunden ist.</span> <span class="s">Claude sieht nur, dass ein Postfach verbunden ist, nicht welches.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Eine Karte warnt vor einem Werkzeug</h4>
+        <p><span class="s">Karten mit Warnung gehören zu Werkzeugen, die etwas verschicken oder veröffentlichen könnten.</span> <span class="s">Im Zweifel ablehnen, Claude macht ohne diesen Schritt weiter.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Claude braucht sehr lange</h4>
+        <p><span class="s">Die Suche nach Firmen dauert 20 bis 30 Minuten, das ist normal.</span> <span class="s">Wartet Claude auf dich, steht unten im Arbeitsbereich „Claude wartet auf deine Antwort“.</span> <span class="s">„Abbrechen“ beendet den Lauf, Gespeichertes bleibt.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Google-Prüfung</h4>
+        <p><span class="s">Ob eine Firma bei Google gut dasteht, prüft Claude nur, wenn Claude Code im Terminal mit claude --chrome läuft.</span> <span class="s">In dieser Oberfläche prüft Claude nur die Website.</span></p>
+      </div>
+      <div class="hb-karte">
+        <h4>Oberfläche schließen</h4>
+        <p><span class="s">Gespeichert wird automatisch, einen Speichern-Knopf gibt es nicht.</span> <span class="s">Schließt du nur den Browser-Tab, läuft das Hilfsprogramm weiter: Ein Doppelklick auf die Verknüpfung öffnet die Seite wieder, mit dem Verlauf des Laufs.</span> <span class="s">Oben rechts „Akquise schließen“ stoppt Claude und das Hilfsprogramm.</span></p>
+      </div>
+    </section>
+  </div>
+</dialog>
+</body>
+</html>

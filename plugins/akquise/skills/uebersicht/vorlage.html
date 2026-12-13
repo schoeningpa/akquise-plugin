@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akquise-Übersicht</title>
+<style>
+  /* Template for /akquise:uebersicht. Claude replaces only the data placeholder below. */
+  :root { --text:#1f2933; --muted:#616e7c; --line:#d9e2ec; --bg:#f5f7fa; --red:#c0392b; --red-bg:#fdecea; --orange:#b9770e; --orange-bg:#fef5e7; --blue:#1d4e89; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif; font-size:15px; line-height:1.45; color:var(--text); background:#fff; }
+  main { max-width:960px; margin:0 auto; padding:24px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:28px 0 10px; break-after:avoid; page-break-after:avoid; }
+  .meta { color:var(--muted); margin:0; }
+  .hinweis { background:var(--red-bg); border:1px solid var(--red); border-radius:8px; padding:10px 14px; margin-top:16px; break-inside:avoid; }
+  .trichter { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .karte { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:var(--bg); break-inside:avoid; }
+  .karte b { display:block; font-size:22px; }
+  .karte span { color:var(--muted); font-size:13px; }
+  .karte.null { opacity:.45; }
+  .todo { list-style:none; margin:0; padding:0; }
+  .todo li { display:grid; grid-template-columns:130px 1fr; gap:12px; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:6px; break-inside:avoid; page-break-inside:avoid; }
+  .todo li.ueber { border-color:var(--red); background:var(--red-bg); }
+  .todo li.heute { border-color:var(--orange); background:var(--orange-bg); }
+  .todo .wann { font-weight:600; }
+  .todo li.ueber .wann { color:var(--red); }
+  .todo li.heute .wann { color:var(--orange); }
+  table { width:100%; border-collapse:collapse; }
+  thead { display:table-header-group; }
+  th, td { text-align:left; vertical-align:top; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  tr { break-inside:avoid; page-break-inside:avoid; }
+  .klein { font-size:13px; color:var(--muted); }
+  td.ueber { color:var(--red); font-weight:600; }
+  td.heute { color:var(--orange); font-weight:600; }
+  .status { display:inline-block; border-radius:10px; padding:1px 8px; font-size:13px; background:var(--bg); border:1px solid var(--line); white-space:nowrap; }
+  a { color:var(--blue); }
+  .leer { color:var(--muted); }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; }
+  @page { size:A4; margin:14mm; }
+  @media print {
+    body { font-size:10.5pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    main { max-width:none; padding:0; }
+    a { color:var(--text); text-decoration:none; }
+  }
+</style>
+</head>
+<body>
+<main id="seite">
+  <noscript>Diese Seite braucht JavaScript. Bitte in einem Browser öffnen.</noscript>
+</main>
+<script type="application/json" id="daten">{{DATEN}}</script>
+<script>
+(function () {
+  var STATUS = [
+    ["neu", "neu"], ["entwurf", "Entwurf"], ["kontaktiert", "kontaktiert"], ["interesse", "Interesse"],
+    ["frage", "Frage"], ["keine_antwort", "keine Antwort"], ["gespraech", "Gespräch"],
+    ["gewonnen", "gewonnen"], ["absage", "Absage"], ["verloren", "verloren"]
+  ];
+  var ERLEDIGT = { gewonnen: 1, absage: 1, verloren: 1 };
+  var seite = document.getElementById("seite");
+
+  // Every text goes in via textContent, so special characters always stay text.
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function datum(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+    return m ? m[3] + "." + m[2] + "." + m[1] : (iso || "");
+  }
+  function rang(s) {
+    for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0] === s) return i;
+    return STATUS.length;
+  }
+  function label(s) {
+    var i = rang(s);
+    return i < STATUS.length ? STATUS[i][1] : (s || "unbekannt");
+  }
+  function lage(k, heute) {
+    if (!k.faellig || ERLEDIGT[k.status]) return "";
+    if (k.faellig < heute) return "ueber";
+    if (k.faellig === heute) return "heute";
+    return "";
+  }
+
+  // The data block contains no raw "<": Claude writes &lt; &gt; &amp; and they are decoded here in one pass.
+  function entschluesseln(v) {
+    if (typeof v === "string") return v.replace(/&(lt|gt|amp);/g, function (m, n) { return n === "lt" ? "<" : n === "gt" ? ">" : "&"; });
+    if (Array.isArray(v)) return v.map(entschluesseln);
+    if (v && typeof v === "object") { for (var key in v) v[key] = entschluesseln(v[key]); }
+    return v;
+  }
+
+  var d;
+  try { d = entschluesseln(JSON.parse(document.getElementById("daten").textContent)); }
+  catch (e) { seite.appendChild(el("p", "hinweis", "Die Daten dieser Seite ließen sich nicht lesen. Bitte /akquise:uebersicht noch einmal starten.")); return; }
+
+  var p = d.profil || {};
+  var kontakte = d.kontakte || [];
+  var heute = d.heute || "";
+
+  seite.appendChild(el("h1", null, "Akquise-Übersicht"));
+  seite.appendChild(el("p", "meta", [p.name, p.firma, p.region].filter(Boolean).join(" · ")));
+  var st = String(d.stand || "").split(" ");
+  seite.appendChild(el("p", "meta", "Stand: " + datum(st[0]) + (st[1] ? ", " + st[1] + " Uhr" : "")));
+
+  if (d.fehler && d.fehler.length) {
+    seite.appendChild(el("p", "hinweis", "Nicht lesbar und deshalb nicht enthalten: " + d.fehler.join(", ")));
+  }
+
+  // Funnel: number of contacts per status, in contract order
+  seite.appendChild(el("h2", null, "Trichter (" + kontakte.length + (kontakte.length === 1 ? " Kontakt)" : " Kontakte)")));
+  var trichter = el("div", "trichter");
+  STATUS.forEach(function (s) {
+    var n = kontakte.filter(function (k) { return k.status === s[0]; }).length;
+    var karte = el("div", "karte" + (n ? "" : " null"));
+    karte.appendChild(el("b", null, n));
+    karte.appendChild(el("span", null, s[1]));
+    trichter.appendChild(karte);
+  });
+  seite.appendChild(trichter);
+
+  // To do: open next steps sorted by due date
+  var offen = kontakte.filter(function (k) { return k.faellig && k.was && !ERLEDIGT[k.status]; })
+    .sort(function (a, b) { return a.faellig < b.faellig ? -1 : a.faellig > b.faellig ? 1 : 0; });
+  seite.appendChild(el("h2", null, "Zu tun"));
+  if (!offen.length) {
+    seite.appendChild(el("p", "leer", "Nichts offen."));
+  } else {
+    var liste = el("ul", "todo");
+    offen.forEach(function (k) {
+      var l = lage(k, heute);
+      var li = el("li", l);
+      li.appendChild(el("div", "wann", l === "ueber" ? "überfällig seit " + datum(k.faellig) : l === "heute" ? "heute" : datum(k.faellig)));
+      var was = el("div");
+      was.appendChild(el("strong", null, k.firma));
+      was.appendChild(document.createTextNode(": " + k.was));
+      li.appendChild(was);
+      liste.appendChild(li);
+    });
+    seite.appendChild(liste);
+  }
+
+  // Table of all contacts
+  seite.appendChild(el("h2", null, "Alle Kontakte"));
+  if (!kontakte.length) {
+    seite.appendChild(el("p", "leer", "Noch keine Kontakte. Starte /akquise:kunden-finden."));
+  } else {
+    var tab = el("table");
+    var kopf = el("tr");
+    ["Firma", "Status", "Nächster Schritt", "Fällig", "Kundenprofil"].forEach(function (t) { kopf.appendChild(el("th", null, t)); });
+    var thead = el("thead");
+    thead.appendChild(kopf);
+    tab.appendChild(thead);
+    var tbody = el("tbody");
+    kontakte.slice().sort(function (a, b) {
+      return rang(a.status) - rang(b.status) || String(a.firma).localeCompare(String(b.firma), "de", { numeric: true });
+    }).forEach(function (k) {
+      var tr = el("tr");
+      var td = el("td");
+      td.appendChild(el("strong", null, k.firma));
+      var info = [k.branche, k.ort].filter(Boolean).join(" · ");
+      if (info) { td.appendChild(el("br")); td.appendChild(el("span", "klein", info)); }
+      tr.appendChild(td);
+      var tdS = el("td");
+      tdS.appendChild(el("span", "status", label(k.status)));
+      tr.appendChild(tdS);
+      tr.appendChild(el("td", null, k.was || ""));
+      tr.appendChild(el("td", lage(k, heute), datum(k.faellig)));
+      var tdP = el("td");
+      // Only relative links into profile/ are allowed
+      if (k.kundenprofil && /^profile\/[A-Za-z0-9._-]+\.html$/.test(k.kundenprofil)) {
+        var a = el("a", null, "öffnen");
+        a.href = k.kundenprofil;
+        tdP.appendChild(a);
+      } else {
+        tdP.appendChild(el("span", "leer", "noch keins"));
+      }
+      tr.appendChild(tdP);
+      tbody.appendChild(tr);
+    });
+    tab.appendChild(tbody);
+    seite.appendChild(tab);
+  }
+
+  seite.appendChild(el("footer", null, "Erstellt mit /akquise:uebersicht. Die Daten liegen nur auf diesem Rechner im Ordner akquise/."));
+})();
+</script>
+</body>
+</html>

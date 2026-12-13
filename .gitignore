@@ -1,0 +1,14 @@
+# Your own data: never commit real contacts
+/akquise/
+
+# Secrets
+.env
+.env.*
+
+# Local Claude settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

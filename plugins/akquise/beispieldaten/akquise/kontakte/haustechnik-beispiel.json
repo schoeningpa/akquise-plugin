@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "haustechnik-beispiel",
+  "firma": "Haustechnik Beispiel e.K.",
+  "branche": "Sanitär und Heizung",
+  "ort": "Mülheim an der Ruhr",
+  "website": "https://www.haustechnik-beispiel.example",
+  "quelle": { "art": "websuche", "url": "https://www.haustechnik-beispiel.example/impressum", "datum": "2026-11-23" },
+  "ansprechpartner": { "name": "Erika Beispiel", "rolle": "Inhaberin" },
+  "kontakt": { "email": "kontakt@haustechnik-beispiel.example", "telefon": "0208 000002", "email_quelle": "Impressum" },
+  "passung": {
+    "punkte": 6,
+    "begruendung": "Kleiner Betrieb, Website alt, Bewertungen loben Arbeit, kritisieren Erreichbarkeit.",
+    "signale": ["Bewertung: schwer erreichbar"]
+  },
+  "erstkontakt": { "weg": "email", "entwurf_id": "beispiel-entwurf-002", "betreff": "Erreichbar sein, ohne ständig ans Telefon zu müssen", "versendet_am": "2026-11-24" },
+  "einwilligung": { "liegt_vor": false, "notiz": "" },
+  "status": "kontaktiert",
+  "naechster_schritt": { "was": "Auf Antwort warten, dann Nachfassen", "faellig": "2026-12-06" },
+  "kundenprofil": null,
+  "verlauf": [
+    { "datum": "2026-11-23", "status": "neu", "von": "kunden-finden", "notiz": "angelegt" },
+    { "datum": "2026-11-23", "status": "entwurf", "von": "kunden-finden", "notiz": "Gmail-Entwurf angelegt" },
+    { "datum": "2026-11-24", "status": "kontaktiert", "von": "nachfassen", "notiz": "im Ordner Gesendet gefunden" }
+  ]
+}

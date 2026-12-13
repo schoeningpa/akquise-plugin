@@ -1,0 +1,12 @@
+{
+  "name": "akquise-plugin",
+  "description": "Akquise-Plugin für Claude Code: Profil, Kunden finden, Nachfassen, Kundenprofil. Gebaut von Team 1 in der SKAILE Building Challenge #5.",
+  "owner": { "name": "Team 1, SKAILE Building Challenge #5" },
+  "plugins": [
+    {
+      "name": "akquise",
+      "source": "./plugins/akquise",
+      "description": "Akquise in vier Schritten: Profil, Kunden finden, Nachfassen, Kundenprofil"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "elektro-muster-gmbh",
+  "firma": "Elektro Muster GmbH",
+  "branche": "Elektroinstallation",
+  "ort": "Oberhausen",
+  "website": "https://www.elektro-muster.example",
+  "quelle": { "art": "websuche", "url": "https://www.elektro-muster.example/impressum", "datum": "2026-11-23" },
+  "ansprechpartner": { "name": "Max Muster", "rolle": "Geschäftsführer" },
+  "kontakt": { "email": "info@elektro-muster.example", "telefon": "0208 000001", "email_quelle": "Impressum" },
+  "passung": {
+    "punkte": 8,
+    "begruendung": "Inhabergeführt, 12 Mitarbeitende laut Website, kein Anfrageformular.",
+    "signale": ["Website nur mit Telefonnummer", "Stellenanzeige Bürokraft seit September"]
+  },
+  "erstkontakt": { "weg": "email", "entwurf_id": "beispiel-entwurf-001", "betreff": "Anfragen per Formular statt abends am Telefon", "versendet_am": null },
+  "einwilligung": { "liegt_vor": false, "notiz": "" },
+  "status": "entwurf",
+  "naechster_schritt": { "was": "Entwurf prüfen und selbst verschicken", "faellig": "2026-12-01" },
+  "kundenprofil": null,
+  "verlauf": [
+    { "datum": "2026-11-23", "status": "neu", "von": "kunden-finden", "notiz": "angelegt" },
+    { "datum": "2026-11-23", "status": "entwurf", "von": "kunden-finden", "notiz": "Gmail-Entwurf angelegt" }
+  ]
+}
