@@ -93,6 +93,10 @@ Die Suche nach Kunden ist der größte Posten: Starte sie am besten, wenn du Cla
 - **Passwörter bleiben zu:** In der Oberfläche kann Claude keine Datei `.env` lesen (dort stehen meist Passwörter und Schlüssel).
 - **Nichts erfinden:** Jede Angabe zu einer Firma hat eine Quelle mit Link. Was Claude nicht findet, bleibt leer.
 - **Werbe-E-Mails** ohne vorherige Einwilligung sind in Deutschland abmahnfähig, auch zwischen Firmen (§ 7 UWG). Das Plugin schlägt deshalb auch Telefon, Brief oder persönliche Ansprache vor. Jeder Erstkontakt nennt die Quelle der Daten und bietet an, keine weiteren Nachrichten zu schicken (Art. 14 DSGVO). Kein Auslesen von LinkedIn. Wer absagt, wird nie wieder vorgeschlagen.
+- **Oberfläche und dein Claude-Abo (Graubereich):** Die Oberfläche startet dein installiertes Claude Code per Skript im Hintergrund (`claude -p`) und nutzt dafür deine eigene Anmeldung.
+  Anthropic erlaubt, das unveränderte Claude Code mit dem eigenen Abo zu nutzen, und geht dabei von normaler, persönlicher Nutzung aus.
+  Ob ein Skript, das Claude Code steuert, noch darunter fällt, regeln die [Bedingungen von Anthropic](https://code.claude.com/docs/en/legal-and-compliance) nicht ausdrücklich (Stand Dezember 2026, bei Anthropic nachgefragt haben wir nicht).
+  Wer sichergehen will, nutzt die Befehle im Terminal: Alle Schritte gehen auch ohne Oberfläche.
 - Die Entscheidung und Verantwortung liegt bei dir. **Keine Rechtsberatung.**
 
 ## Gut zu wissen
